@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Costos Proyectados — Algreco</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=Inter:wght@400;500;600&display=swap');
+
+  :root {
+    --naranja: #F47920;
+    --rojo:    #ED1C24;
+    --verde:   #8DC63F;
+    --bg:      #080810;
+    --surface: #0f0f1e;
+    --card:    #13132a;
+    --border:  #1e1e3a;
+    --text:    #e8e8f0;
+    --muted:   #666680;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 60% 40% at 20% 0%, rgba(244,121,32,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 30% at 80% 100%, rgba(141,198,63,0.05) 0%, transparent 50%);
+  }
+
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(8,8,16,0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand-icon {
+    width: 36px; height: 36px;
+    background: var(--naranja);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 16px; color: #fff;
+  }
+  .brand-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 18px; color: #fff; }
+  .brand-sub  { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 40px 24px; }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .form-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px; margin-bottom: 32px;
+    position: relative; overflow: hidden;
+  }
+  .form-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--naranja), transparent);
+  }
+  .form-row { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
+  .form-group { display: flex; flex-direction: column; gap: 8px; }
+  label { font-size: 11px; font-family: 'DM Mono', monospace; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+  input[type="text"], input[type="number"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 11px 16px;
+    font-size: 14px;
+    font-family: 'DM Mono', monospace;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 200px;
+  }
+  input:focus { border-color: var(--naranja); box-shadow: 0 0 0 3px rgba(244,121,32,0.15); }
+
+  .btn {
+    padding: 11px 22px; border: none; border-radius: 10px;
+    cursor: pointer; font-size: 13px; font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.18s;
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+  .btn:active { transform: translateY(0); }
+  .btn-primary  { background: var(--naranja); color: #fff; }
+  .btn-danger   { background: rgba(237,28,36,0.15); color: var(--rojo); border: 1px solid rgba(237,28,36,0.3); padding: 7px 12px; font-size: 12px; }
+  .btn-edit     { background: rgba(122,186,255,0.1); color: #7abaff; border: 1px solid rgba(122,186,255,0.2); padding: 7px 12px; font-size: 12px; }
+  .btn-sql      { background: rgba(141,198,63,0.12); color: var(--verde); border: 1px solid rgba(141,198,63,0.25); }
+  .btn-export   { background: rgba(244,121,32,0.12); color: var(--naranja); border: 1px solid rgba(244,121,32,0.25); }
+  .btn-import   { background: rgba(122,186,255,0.1); color: #7abaff; border: 1px solid rgba(122,186,255,0.2); }
+  .btn-refresh  { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+
+  .table-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden; margin-bottom: 32px;
+  }
+  .table-header {
+    padding: 20px 24px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .table-header h2 { font-family: 'Syne', sans-serif; font-size: 15px; color: var(--text); }
+  .count-badge {
+    background: rgba(244,121,32,0.15); color: var(--naranja);
+    font-family: 'DM Mono', monospace; font-size: 12px;
+    padding: 3px 10px; border-radius: 20px; border: 1px solid rgba(244,121,32,0.2);
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { border-bottom: 1px solid var(--border); }
+  th {
+    text-align: left; padding: 12px 20px;
+    font-size: 10px; font-family: 'DM Mono', monospace;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px;
+  }
+  tbody tr { border-bottom: 1px solid rgba(30,30,58,0.5); transition: background 0.15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(244,121,32,0.04); }
+  td { padding: 14px 20px; font-size: 14px; }
+  td.comp   { font-family: 'DM Mono', monospace; color: #7abaff; font-weight: 500; font-size: 13px; }
+  td.precio { font-family: 'DM Mono', monospace; color: var(--verde); font-weight: 500; font-size: 15px; }
+  td.acciones { display: flex; gap: 8px; }
+
+  .sql-panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 32px; display: none; }
+  .sql-panel.show { display: block; }
+  .sql-header { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .sql-header h2 { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--verde); }
+  .btn-copy { background: rgba(141,198,63,0.12); color: var(--verde); border: 1px solid rgba(141,198,63,0.25); padding: 6px 14px; font-size: 12px; border-radius: 8px; cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.2s; }
+  .btn-copy:hover { filter: brightness(1.2); }
+  pre { padding: 24px; font-family: 'DM Mono', monospace; font-size: 12px; color: #a0a0c0; overflow-x: auto; line-height: 1.7; max-height: 400px; overflow-y: auto; }
+
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 100; align-items: center; justify-content: center; }
+  .overlay.show { display: flex; }
+  .modal { background: var(--card); border: 1px solid var(--naranja); border-radius: 20px; padding: 36px; width: 420px; max-width: 90vw; box-shadow: 0 40px 80px rgba(0,0,0,0.6); animation: modalIn 0.2s ease; }
+  @keyframes modalIn { from { opacity:0; transform:scale(0.95) translateY(10px); } to { opacity:1; transform:scale(1) translateY(0); } }
+  .modal h3 { font-family: 'Syne', sans-serif; color: var(--naranja); margin-bottom: 24px; font-size: 18px; }
+  .modal .form-group { margin-bottom: 18px; width: 100%; }
+  .modal input { width: 100%; }
+  .modal-btns { display: flex; gap: 12px; justify-content: flex-end; margin-top: 28px; }
+  .btn-cancel { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+
+  #toast { position: fixed; bottom: 28px; right: 28px; background: var(--card); border-radius: 12px; padding: 14px 20px; font-size: 13px; opacity: 0; transform: translateY(8px); transition: all 0.25s; z-index: 999; max-width: 300px; border: 1px solid var(--border); font-family: 'DM Mono', monospace; }
+  #toast.show { opacity: 1; transform: translateY(0); }
+  #toast.success { border-color: var(--verde); color: var(--verde); }
+  #toast.error   { border-color: var(--rojo);  color: var(--rojo); }
+
+  .empty { text-align: center; color: var(--muted); padding: 48px; font-size: 14px; font-family: 'DM Mono', monospace; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">A</div>
+    <div>
+      <div class="brand-name">Algreco</div>
+      <div class="brand-sub">simulador · costos proyectados</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-import" onclick="document.getElementById('fileInput').click()">📂 Importar JSON</button>
+    <button class="btn btn-export" onclick="exportJSON()">⬇️ Exportar JSON</button>
+    <input type="file" id="fileInput" accept=".json" style="display:none" onchange="importJSON(event)" />
+  </div>
+</header>
+
+<div class="container">
+
+  <p class="section-title">Configurar Override</p>
+  <div class="form-card">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Código Componente</label>
+        <input type="text" id="newComp" placeholder="REA-003" />
+      </div>
+      <div class="form-group">
+        <label>Precio Manual ($)</label>
+        <input type="number" id="newPrecio" placeholder="600000" step="0.01" />
+      </div>
+      <button class="btn btn-primary" onclick="saveNew()">＋ Guardar</button>
+      <button class="btn btn-sql" onclick="toggleSQL()">⟨/⟩ Ver SQL</button>
+    </div>
+  </div>
+
+  <div class="sql-panel" id="sqlPanel">
+    <div class="sql-header">
+      <h2>⟨/⟩ CostosConOverride — listo para pegar en SSMS</h2>
+      <button class="btn-copy" onclick="copySQL()">📋 Copiar</button>
+    </div>
+    <pre id="sqlContent"></pre>
+  </div>
+
+  <p class="section-title">Componentes activos</p>
+  <div class="table-card">
+    <div class="table-header">
+      <h2>Overrides configurados</h2>
+      <span class="count-badge" id="countBadge">0</span>
+    </div>
+    <div id="tableContainer"><div class="empty">Sin overrides configurados.</div></div>
+  </div>
+
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="modalOverlay">
+  <div class="modal">
+    <h3>✏️ Editar precio</h3>
+    <div class="form-group">
+      <label>Componente</label>
+      <input type="text" id="editComp" readonly style="opacity:0.4;cursor:not-allowed" />
+    </div>
+    <div class="form-group">
+      <label>Nuevo Precio ($)</label>
+      <input type="number" id="editPrecio" step="0.01" />
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmEdit()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── Defaults ──────────────────────────────────────────────────
+const DEFAULTS = {
+  "REA-003":  600000,
+  "11010044": 14300,
+  "11030001": 6351,
+  "11030004": 6118,
+  "11040079": 5980,
+  "11050004": 8954,
+  "11050006": 11400,
+  "11050007": 17750,
+  "11070013": 1158,
+  "11100011": 8820,
+  "11240002": 7538,
+  "50200021": 14815
+};
+
+const KEY = 'algreco_overrides';
+let sqlVisible = false;
+
+// ── Storage ───────────────────────────────────────────────────
+function load() {
+  const raw = localStorage.getItem(KEY);
+  if (!raw) {
+    localStorage.setItem(KEY, JSON.stringify(DEFAULTS));
+    return { ...DEFAULTS };
+  }
+  return JSON.parse(raw);
+}
+
+function save(data) {
+  localStorage.setItem(KEY, JSON.stringify(data));
+}
+
+// ── Render ────────────────────────────────────────────────────
+function render() {
+  const data = load();
+  const entries = Object.entries(data).sort((a,b) => a[0].localeCompare(b[0]));
+  document.getElementById('countBadge').textContent = entries.length;
+
+  if (!entries.length) {
+    document.getElementById('tableContainer').innerHTML = '<div class="empty">Sin overrides configurados.</div>';
+    return;
+  }
+
+  let html = `<table><thead><tr>
+    <th>Componente</th><th>Precio Manual</th><th>Acciones</th>
+  </tr></thead><tbody>`;
+
+  for (const [comp, precio] of entries) {
+    html += `<tr>
+      <td class="comp">${comp}</td>
+      <td class="precio">$ ${Number(precio).toLocaleString('es-CO', {minimumFractionDigits:2})}</td>
+      <td class="acciones">
+        <button class="btn btn-edit" onclick="openEdit('${comp}',${precio})">✏️ Editar</button>
+        <button class="btn btn-danger" onclick="deleteRow('${comp}')">🗑️</button>
+      </td>
+    </tr>`;
+  }
+  html += '</tbody></table>';
+  document.getElementById('tableContainer').innerHTML = html;
+
+  if (sqlVisible) renderSQL();
+}
+
+// ── CRUD ──────────────────────────────────────────────────────
+function saveNew() {
+  const comp   = document.getElementById('newComp').value.trim().toUpperCase();
+  const precio = parseFloat(document.getElementById('newPrecio').value);
+  if (!comp || isNaN(precio) || precio <= 0) { toast('Ingresa componente y precio válido', 'error'); return; }
+  const data = load();
+  data[comp] = precio;
+  save(data);
+  document.getElementById('newComp').value = '';
+  document.getElementById('newPrecio').value = '';
+  toast(`✅ ${comp} guardado`, 'success');
+  render();
+}
+
+function deleteRow(comp) {
+  if (!confirm(`¿Eliminar override de ${comp}?`)) return;
+  const data = load();
+  delete data[comp];
+  save(data);
+  toast(`🗑️ ${comp} eliminado`, 'success');
+  render();
+}
+
+function openEdit(comp, precio) {
+  document.getElementById('editComp').value   = comp;
+  document.getElementById('editPrecio').value = precio;
+  document.getElementById('modalOverlay').classList.add('show');
+  setTimeout(() => document.getElementById('editPrecio').focus(), 100);
+}
+function closeModal() { document.getElementById('modalOverlay').classList.remove('show'); }
+
+function confirmEdit() {
+  const comp   = document.getElementById('editComp').value;
+  const precio = parseFloat(document.getElementById('editPrecio').value);
+  if (isNaN(precio) || precio <= 0) { toast('Precio inválido', 'error'); return; }
+  const data = load();
+  data[comp] = precio;
+  save(data);
+  toast(`✅ ${comp} actualizado`, 'success');
+  closeModal();
+  render();
+}
+
+// ── SQL ───────────────────────────────────────────────────────
+function buildSQL() {
+  const data = load();
+  const entries = Object.entries(data);
+
+  const fmt = (comp, precio) => {
+    const p = (precio === Math.floor(precio)) ? Math.floor(precio) : precio;
+    return { comp, p };
+  };
+
+  const lProme = entries.map(([c,v]) => { const {comp,p} = fmt(c,v); return `            WHEN '${comp}'   THEN ${p}`; }).join('\n');
+  const lUlti  = entries.map(([c,v]) => { const {comp,p} = fmt(c,v); return `            WHEN '${comp}'   THEN ${p}  * CantiReque`; }).join('\n');
+  const lStd   = entries.map(([c,v]) => { const {comp,p} = fmt(c,v); return `            WHEN '${comp}'   THEN ${p}  * CantiReque`; }).join('\n');
+  const lProy  = entries.map(([c,v]) => { const {comp,p} = fmt(c,v); return `            WHEN '${comp}'   THEN ${p}  * CantiReque`; }).join('\n');
+
+  return `CostosConOverride AS (
+    SELECT
+        Producto, DesProducto, FechaCrea, FechaActuali, Cantidad,
+        Componente, DescriCompo, CantiReque, Almacen,
+        CASE Componente
+${lProme}
+            ELSE CostoProme
+        END AS CostoProme,
+        CASE Componente
+${lUlti}
+            ELSE UltiCostoCompra
+        END AS UltiCostoCompra,
+        CASE Componente
+${lStd}
+            ELSE ÚltimoCostoStd
+        END AS ÚltimoCostoStd,
+        CASE Componente
+${lProy}
+            ELSE UltiCostoCompra * 1.1
+        END AS CostoProyectado
+    FROM temCostoProducto
+),`;
+}
+
+function toggleSQL() {
+  sqlVisible = !sqlVisible;
+  document.getElementById('sqlPanel').classList.toggle('show', sqlVisible);
+  if (sqlVisible) renderSQL();
+}
+
+function renderSQL() {
+  document.getElementById('sqlContent').textContent = buildSQL();
+}
+
+function copySQL() {
+  navigator.clipboard.writeText(buildSQL());
+  toast('📋 SQL copiado al portapapeles', 'success');
+}
+
+// ── Import / Export JSON ──────────────────────────────────────
+function exportJSON() {
+  const data = load();
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'overrides.json';
+  a.click();
+  toast('⬇️ JSON descargado', 'success');
+}
+
+function importJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      save(data);
+      toast(`✅ JSON importado — ${Object.keys(data).length} overrides`, 'success');
+      render();
+    } catch {
+      toast('❌ JSON inválido', 'error');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ── Toast ─────────────────────────────────────────────────────
+function toast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `show ${type}`;
+  setTimeout(() => t.className = '', 3000);
+}
+
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+
+render();
+</script>
+</body>
+</html>
